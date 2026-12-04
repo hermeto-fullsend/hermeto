@@ -54,8 +54,15 @@ permissions: {}
 
 jobs:
   dispatch:
+    # hermeto-fullsend local change, re-apply after `fullsend github setup`:
+    # the sync-upstream job rebases open PR branches after rebasing main onto
+    # upstream. Those pushes change no PR content, so they must not start a
+    # new review. Only the sync app's synchronize events are skipped; issues
+    # it mirrors from upstream still reach triage.
     if: >-
-      (github.event_name != 'pull_request' && github.event_name != 'pull_request_review'
+      !(github.event_name == 'pull_request' && github.event.action == 'synchronize'
+        && github.event.sender.login == 'hermeto-fullsend-helper[bot]')
+      && (github.event_name != 'pull_request' && github.event_name != 'pull_request_review'
        || github.event.pull_request.head.ref != 'fullsend/scaffold-install')
       && (github.event_name != 'pull_request'
        || github.event.pull_request.head.repo.id == github.repository_id)
