@@ -1,0 +1,49 @@
+# fullsend per-repo configuration
+# https://github.com/fullsend-ai/fullsend
+#
+# This file configures fullsend for per-repo installation mode.
+# See https://fullsend.sh/docs/guides/infrastructure/layered-config-reference
+version: "1"
+roles:
+    - triage
+    - coder
+    - review
+    - fix
+    - retro
+    - prioritize
+allowed_remote_resources:
+    - https://raw.githubusercontent.com/fullsend-ai/fullsend/
+    - https://raw.githubusercontent.com/fullsend-ai/agents/
+tracker:
+    github:
+        allowed_targets:
+            repos:
+                - hermeto-fullsend/hermeto
+                - fullsend-ai/fullsend
+agents:
+    - name: code
+      runtime: claude
+      model: opus
+    - name: fix
+      model: sonnet
+    - name: prioritize
+      runtime: pi
+      model: google-vertex/gemini-3.8-flash
+    - name: review
+      runtime: pi
+      model: sonnet
+      subagents:
+        challenger: opus
+        correctness: openai/gpt-6.1-sol
+        docs-currency: google-vertex/gemini-3.8-flash
+        intent-coherence: google-vertex/gemini-3.8-flash
+        risk-assessment: google-vertex/gemini-3.8-flash
+        security: openai/gpt-6.1-sol
+        style-conventions: google-vertex/gemini-3.8-flash
+    # Retro stays installed but disabled while duplicate findings are
+    # reduced (fullsend-ai/agents#198, fullsend-ai/fullsend#7805).
+    - name: retro
+      model: sonnet
+      enabled: false
+    - name: triage
+      model: sonnet
