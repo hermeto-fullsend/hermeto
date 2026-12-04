@@ -20,35 +20,18 @@ tracker:
             repos:
                 - hermeto-fullsend/hermeto
                 - fullsend-ai/fullsend
-# GPT models need the pi (or codex) runtime; Claude Code serves Anthropic
-# models only. Every agent and every review persona names its model
-# explicitly: the fleet harnesses and persona frontmatter ask for Claude
-# aliases (opus/sonnet/haiku), which pi would otherwise send to Vertex.
-runtime: pi
+# Decision stages (triage, prioritize, review, retro) stay on the stable
+# Claude Code runtime, where the fleet's `opus` alias is Claude Opus 5.5 on
+# Vertex. Work-execution agents run GPT, which needs the pi runtime; their
+# sub-agents are pinned too, since pi resolves Claude aliases to Vertex.
 agents:
-    - name: triage
-      model: openai/gpt-5.6-luna
-    - name: prioritize
-      model: openai/gpt-5.6-luna
     - name: code
-      model: openai/gpt-5.6-luna
-    - name: fix
-      model: openai/gpt-5.6-luna
-    - name: review
+      runtime: pi
       model: openai/gpt-5.6-luna
       subagents:
         default: openai/gpt-5.6-luna
-        challenger: openai/gpt-5.6-luna
-        correctness: openai/gpt-5.6-luna
-        cross-repo-contracts: openai/gpt-5.6-luna
-        docs-currency: openai/gpt-5.6-luna
-        intent-coherence: openai/gpt-5.6-luna
-        risk-assessment: openai/gpt-5.6-luna
-        security: openai/gpt-5.6-luna
-        security-triage: openai/gpt-5.6-luna
-        style-conventions: openai/gpt-5.6-luna
-        user-experience: openai/gpt-5.6-luna
-    - name: retro
+    - name: fix
+      runtime: pi
       model: openai/gpt-5.6-luna
       subagents:
         default: openai/gpt-5.6-luna
